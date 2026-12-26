@@ -101,3 +101,30 @@ test_that("assert_expected_columns()", {
   expect_condition(assert_expected_columns(data, c("x", "y", "z")))
   expect_condition(assert_expected_columns(data, c("a", "x")))
 })
+
+
+test_that("assert_any_file_exists()", {
+  expect_no_condition(assert_any_file_exists("a.csv", "/tmp", "dir_input", "CSV files"))
+
+  err_default <- expect_error(
+    assert_any_file_exists(character(0), "/tmp", "dir_input", "CSV files matching {.code *.csv}"),
+    regexp = "(?s)No CSV files matching `\\*\\.csv` found.*Directory searched.*Check the `dir_input` parameter",
+    perl = TRUE
+  )
+  expect_false(grepl("{.code", conditionMessage(err_default), fixed = TRUE))
+
+  caller_val <- "expected_val {raw}"
+  desc <- "caller_desc"
+  err_extra <- expect_error(
+    assert_any_file_exists(
+      character(0),
+      "/tmp",
+      "dir_input",
+      "CSV files",
+      extra_info = c("i" = "Additional guidance: {caller_val} and {desc} via {.fn match_loanbooks}.")
+    ),
+    regexp = "(?s)Additional guidance: expected_val \\{raw\\} and caller_desc via `match_loanbooks\\(\\)`\\.",
+    perl = TRUE
+  )
+  expect_false(grepl("{.fn", conditionMessage(err_extra), fixed = TRUE))
+})

@@ -159,21 +159,44 @@ assert_expected_columns <- function(data, cols, desc = NULL) {
 #' @param dir a dir where files were not found
 #' @param dir_param a string identifying the paramter name in the config that
 #'   defines the directory
-#' @param desc a string describing the type of files expected to be found
+#' @param desc a string describing the type of files expected to be found;
+#'   supports `cli` inline markup evaluated in the caller environment
+#' @param extra_info optional named character vector of additional `cli`
+#'   message lines appended to the error output; supports `cli` inline markup
+#'   evaluated in the caller environment
 #'
 #' @return `NULL` invisibly or an error
 #'
 #' @noRd
 
-assert_any_file_exists <- function(files, dir, dir_param, desc) {
+assert_any_file_exists <- function(files, dir, dir_param, desc, extra_info = NULL) {
   if (length(files) == 0) {
+    caller <- rlang::caller_env()
+    desc_formatted <- cli::format_inline(desc, .envir = caller)
+
+    if (!is.null(extra_info)) {
+      extra_names <- names(extra_info)
+      extra_info <- vapply(
+        extra_info,
+        cli::format_inline,
+        character(1L),
+        .envir = caller,
+        USE.NAMES = FALSE
+      )
+      # Escape braces so cli_abort() does not re-evaluate already-formatted text
+      extra_info <- gsub("{", "{{", extra_info, fixed = TRUE)
+      extra_info <- gsub("}", "}}", extra_info, fixed = TRUE)
+      names(extra_info) <- extra_names
+    }
+
     cli::cli_abort(
       message = c(
-        "x" = "No {desc} found.",
+        "x" = "No {desc_formatted} found.",
         "i" = "Directory searched: {.path {dir}}",
-        "i" = "Check the {.arg {dir_param}} parameter in your {.file config.yml}."
+        "i" = "Check the {.arg {dir_param}} parameter in your {.file config.yml}.",
+        extra_info
       ),
-      call = rlang::caller_env()
+      call = caller
     )
   }
 }

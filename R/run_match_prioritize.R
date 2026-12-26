@@ -46,7 +46,20 @@ run_match_prioritize <- function(config) {
   # load data----
   ## load manually matched files----
   list_matched_manual <- list.files(path = dir_matched_loanbooks, pattern = "^matched_lbk_.*_manual[.]csv$")
-  assert_any_file_exists(list_matched_manual, dir_matched_loanbooks, "dir_matched_loanbooks", "manually matched loan book CSVs matching the pattern {.code ^matched_lbk_.*_manual[.]csv$}")
+  assert_any_file_exists(
+    files = list_matched_manual,
+    dir = dir_matched_loanbooks,
+    dir_param = "dir_matched_loanbooks",
+    desc = "manually matched loan book CSVs matching the pattern {.code ^matched_lbk_.*_manual[.]csv$}",
+    extra_info = c(
+      "i" = paste0(
+        "Have you inspected the matched files manually and added the {.code _manual} suffix ",
+        "after running {.fn match_loanbooks}? ",
+        "See the cookbook ({.url https://rmi-pacta.github.io/pacta.multi.loanbook/articles/cookbook_running_the_analysis.html#matching-process}) ",
+        "for an explanation of this step."
+      )
+    )
+  )
 
   matched_lbk_manual <- readr::read_csv(
     file = file.path(dir_matched_loanbooks, list_matched_manual),
